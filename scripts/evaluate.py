@@ -26,6 +26,10 @@ def main() -> None:
     parser.add_argument("--split", choices=["val", "test"], default="val")
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--batch", type=int, default=16)
+    parser.add_argument(
+        "--max-det", type=int, default=1000,
+        help="max detections per image; VisDrone has images above the Ultralytics default of 300 (D-010)",
+    )
     parser.add_argument("--out", type=Path, default=Path("results/phase1"))
     args = parser.parse_args()
 
@@ -39,6 +43,7 @@ def main() -> None:
         split=args.split,
         imgsz=args.imgsz,
         batch=args.batch,
+        max_det=args.max_det,
         project=str(args.out.resolve()),
         name=f"val_{args.split}",
         exist_ok=True,
@@ -51,6 +56,7 @@ def main() -> None:
         "split": args.split,
         "imgsz": args.imgsz,
         "batch": args.batch,
+        "max_det": args.max_det,
         "evaluator": "ultralytics model.val (COCO-style mAP)",
     }
     result["environment"] = environment()
