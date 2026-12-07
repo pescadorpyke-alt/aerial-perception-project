@@ -65,3 +65,10 @@ Each entry: the context, what was chosen, what was rejected, and the trade-off i
 - **Baseline config:** YOLO26 nano, 640 input, Ultralytics default augmentations, fixed seed with deterministic mode. 100 epochs, batch 16 and patience 20 are starting choices, not tuned values; they get revisited once the first run measures time per epoch.
 - **Pinned versions:** Ultralytics 8.4.230 (latest on PyPI on 2026-12-07). torch is not pinned for Kaggle so it stays matched to the preinstalled CUDA build; its version is logged with every run instead.
 **Trade-off:** Defaults first, tuning later. A baseline with stock hyperparameters is a fair reference point for Phase 2's comparisons; tuning it first would mix two effects.
+
+## D-010 · Detection cap per image (max_det)
+**Status:** Proposed (Phase 1)
+**Evidence:** The first Kaggle training log (2026-12-07) warned that VisDrone images contain up to 902 objects in train and 317 in val, while Ultralytics keeps at most 300 detections per image by default. A cap below the number of objects in an image makes some recall impossible, so it lowers mAP for a reason that has nothing to do with the model.
+**Decision:** Evaluate with `max_det=1000`, which is above the largest count in either split, and record it in every metrics file. Validation during training uses the same value from the next run on.
+**Known gap:** The first baseline run validated during training with the default 300, so its choice of `best.pt` was made under the lower cap. Its final numbers are still computed with 1000 by `scripts/evaluate.py`. I judged retraining only for checkpoint selection not worth the quota, and I state the gap instead.
+**Edge trade-off:** More kept boxes means more work in non-maximum suppression and post-processing on the device. Phase 4 measures that cost on the Pi rather than assuming it is negligible.
