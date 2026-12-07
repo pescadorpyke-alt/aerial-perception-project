@@ -9,3 +9,6 @@ patience: 20
 seed: 0
 deterministic: true
 workers: 4
+# Validation during training: VisDrone images exceed the default cap of 300 detections (D-010).
+# The first Kaggle run (2026-12-07) used the default 300; runs from this commit on use 1000.
+max_det: 1000
