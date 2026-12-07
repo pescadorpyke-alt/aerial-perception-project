@@ -9,7 +9,9 @@ Category 0 is "ignored regions" and 11 is "others"; neither is evaluated (DECISI
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from pathlib import Path
 
 # Index i in this tuple is YOLO class i, which is VisDrone category i + 1.
 CLASSES: tuple[str, ...] = (
@@ -90,6 +92,33 @@ def to_yolo(box: Box, img_w: int, img_h: int) -> tuple[int, float, float, float,
         w / img_w,
         h / img_h,
     )
+
+
+@dataclass(frozen=True)
+class SplitItem:
+    stem: str
+    image_path: Path
+    width: int
+    height: int
+    annotation: str
+
+
+def iter_split(split_dir: Path) -> Iterator[SplitItem]:
+    """Yield every annotated image of an extracted split (``images/`` + ``annotations/``).
+
+    Image size is read from the file header only, so this is fast on the full split.
+    Raises FileNotFoundError if an annotation has no matching image.
+    """
+    from PIL import Image  # local import: keeps the parsing functions dependency-free
+
+    split_dir = Path(split_dir)
+    for ann_path in sorted((split_dir / "annotations").glob("*.txt")):
+        img_path = split_dir / "images" / f"{ann_path.stem}.jpg"
+        if not img_path.exists():
+            raise FileNotFoundError(f"no image for {ann_path}")
+        with Image.open(img_path) as im:
+            width, height = im.size
+        yield SplitItem(ann_path.stem, img_path, width, height, ann_path.read_text(encoding="utf-8"))
 
 
 def convert_annotation(text: str, img_w: int, img_h: int) -> tuple[list[str], dict[str, int]]:
