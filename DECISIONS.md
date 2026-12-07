@@ -54,3 +54,14 @@ Each entry: the context, what was chosen, what was rejected, and the trade-off i
 **Status:** Accepted (2026-12-07)
 **Decision:** Train on Kaggle notebooks. Notebooks are thin launchers that call the repo's scripts; checkpoints are saved to the notebook output so a run can resume across sessions.
 **Trade-off:** A free quota limits how many configurations I can train, so Phase 2 compares inference-time options (input size, tiling) on one trained model where possible, instead of training a model per option. The GPU type and the run time are logged with every training run so the numbers can be reproduced.
+
+## D-009 · Phase 1 data pipeline and baseline setup
+**Status:** Proposed (Phase 1)
+**Decisions:**
+- **Labels next to images, no copies.** The converter writes `labels/` beside each split's `images/`, which is the layout Ultralytics expects. The disk usage of the image set does not double on Kaggle's limited working disk.
+- **Clip, then filter.** Boxes are clipped to the image; a box with no area left is dropped and counted as `outside_image`. Every drop reason is counted, so the conversion is auditable rather than silent.
+- **Empty label files are kept.** An image whose boxes were all filtered becomes a background image instead of disappearing from the split.
+- **Object size measured twice.** Statistics report COCO size buckets on the original pixels *and* after the resize to the 640 input. The second view is the one that predicts detector difficulty, and it motivates Phase 2.
+- **Baseline config:** YOLO26 nano, 640 input, Ultralytics default augmentations, fixed seed with deterministic mode. 100 epochs, batch 16 and patience 20 are starting choices, not tuned values; they get revisited once the first run measures time per epoch.
+- **Pinned versions:** Ultralytics 8.4.230 (latest on PyPI on 2026-12-07). torch is not pinned for Kaggle so it stays matched to the preinstalled CUDA build; its version is logged with every run instead.
+**Trade-off:** Defaults first, tuning later. A baseline with stock hyperparameters is a fair reference point for Phase 2's comparisons; tuning it first would mix two effects.
