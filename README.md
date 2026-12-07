@@ -1,4 +1,4 @@
-# uav-edge-perception
+# aerial-perception-project
 
 Real-time small-object detection on drone imagery, measured on an edge device: accuracy, latency, size and memory, side by side.
 
