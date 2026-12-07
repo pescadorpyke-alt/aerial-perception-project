@@ -1,6 +1,6 @@
 # Plan
 
-Phase-by-phase. Each phase ends with a stop for approval. Hour figures are my **estimates**, not measurements, and assume free Colab/Kaggle GPUs whose session limits cut training into resumable chunks.
+Phase-by-phase. Each phase ends with a stop for approval. Hour figures are my **estimates**, not measurements, and assume Kaggle free GPUs whose session limits cut training into resumable chunks. Time budget: about 15 hours a week, which leaves room for the optional tracking phase.
 
 | Phase | Deliverable | Done when | Est. hours |
 |---|---|---|---|
@@ -8,7 +8,7 @@ Phase-by-phase. Each phase ends with a stop for approval. Hour figures are my **
 | 1 Baseline | `scripts/download.py`, `convert_visdrone.py` (VisDrone → YOLO txt), `dataset_stats.py` (class counts, box-size histograms, small/medium/large share); nano model fine-tuned; mAP50, mAP50-95, per-class AP on val | Numbers come from a committed script and a saved run | 10–15 |
 | 2 Small objects | Same model at several input sizes (e.g. 640 / 960 / 1280) vs SAHI sliced inference at 640; table of mAP (overall and small-object AP) vs latency per option | Every row has a measured latency on a named device | 8–12 |
 | 3 Export & quantization | ONNX and TFLite/LiteRT; FP32 vs FP16 vs INT8 (calibrated on a train subset); table of mAP, file size, latency | INT8 accuracy drop is measured, not assumed | 6–10 |
-| 4 On-device demo | Android (Kotlin, CameraX + LiteRT) **or** Pi 5 script; boxes + FPS overlay on a VisDrone sequence or camera; benchmark table (FPS, latency/frame, memory) | Recorded on the real device | 12–20 |
+| 4 On-device demo | Raspberry Pi 5 Python script (ONNX Runtime / LiteRT, CPU); boxes + FPS overlay on a VisDrone sequence or camera; benchmark table (FPS, latency/frame, memory) | Recorded on the real device | 12–20 |
 | 5 Tracking (optional) | ByteTrack on VisDrone-MOT val; MOTA, IDF1, HOTA via TrackEval | Metrics from TrackEval output | 8–12 |
 | 6 Engineering quality | pytest (converter, stats, box math), GitHub Actions CI (lint + tests on CPU, no GPU), pinned `requirements.txt`/lockfile, MODEL_CARD.md, README with pitch, tables, GIF placeholder, reproduce steps | CI green on main | 6–10 |
 
@@ -22,7 +22,7 @@ src/uavperc/    importable code: conversion, metrics helpers, tiling
 tests/
 notebooks/      thin Colab/Kaggle launchers that call scripts/
 results/        metrics JSON/CSV and plots committed; no weights, no data
-android/ or pi/ Phase 4
+pi/            Phase 4 (Raspberry Pi 5)
 docs/
 ```
 
