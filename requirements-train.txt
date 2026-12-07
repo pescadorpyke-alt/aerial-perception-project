@@ -1,0 +1,4 @@
+# Training and evaluation on Kaggle (GPU). torch comes from the Kaggle image;
+# its version is logged with every run instead of pinned here, so we do not fight the preinstalled CUDA build.
+-r requirements-dev.txt
+ultralytics==8.4.230

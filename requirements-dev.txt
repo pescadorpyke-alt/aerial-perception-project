@@ -1,0 +1,8 @@
+# Local development and CI (CPU only). Versions pinned from a working install on 2026-12-07.
+# A full transitive lockfile is added in Phase 6.
+numpy==2.5.5
+pillow==13.0.0
+matplotlib==3.11.2
+PyYAML==6.0.4
+gdown==6.5.2
+pytest==9.2.0
