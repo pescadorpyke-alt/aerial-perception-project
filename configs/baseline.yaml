@@ -1,0 +1,11 @@
+# Phase 1 baseline (DECISIONS.md D-009). Keys are passed straight to Ultralytics model.train().
+# epochs and batch are starting choices, not tuned values: revisit after the first run
+# measures time per epoch on the Kaggle GPU.
+model: yolo26n.pt
+imgsz: 640
+epochs: 100
+batch: 16
+patience: 20
+seed: 0
+deterministic: true
+workers: 4
