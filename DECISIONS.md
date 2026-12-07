@@ -44,5 +44,13 @@ Each entry: the context, what was chosen, what was rejected, and the trade-off i
 **Trade-off:** Dropping ignored regions means a correct detection inside one can count as a false positive in our evaluator, while the official toolkit would ignore it. Masking those regions in the image is a possible later fix; the effect is noted rather than hidden.
 
 ## D-007 · Target hardware
-**Status:** Open. Waiting on your answer.
-**Options:** Android phone (Kotlin + LiteRT, matches mobile/edge app roles) or Raspberry Pi 5 (Python + ONNX Runtime/LiteRT, closer to a drone companion computer). Phases 1–3 do not depend on this choice; Phase 4 does.
+**Status:** Accepted (2026-12-07)
+**Options considered:** Android phone (Kotlin + LiteRT, matches mobile/edge app roles) or Raspberry Pi 5 (Python + ONNX Runtime/LiteRT, closer to a drone companion computer).
+**Decision:** Raspberry Pi 5, benchmarked on its CPU (an accelerator add-on is out of scope unless one becomes available), running a Python script with ONNX Runtime and LiteRT.
+**Why:** A Pi-class board is what a small civil drone would realistically carry as a companion computer, so its latency is the number that matters for the use case. Python on the Pi also reuses the evaluation code from Phases 1–3, so the device benchmark measures the same model the same way.
+**Trade-off:** I give up the Android/Kotlin app story that mobile-focused roles look for. A Pi CPU is also slower than a recent phone's NPU, which pushes the project harder toward small inputs and INT8; that pressure is the point of the edge budget. The Pi's RAM size and cooling get recorded next to every benchmark, because both change the numbers.
+
+## D-008 · Training compute: Kaggle free GPU
+**Status:** Accepted (2026-12-07)
+**Decision:** Train on Kaggle notebooks. Notebooks are thin launchers that call the repo's scripts; checkpoints are saved to the notebook output so a run can resume across sessions.
+**Trade-off:** A free quota limits how many configurations I can train, so Phase 2 compares inference-time options (input size, tiling) on one trained model where possible, instead of training a model per option. The GPU type and the run time are logged with every training run so the numbers can be reproduced.
