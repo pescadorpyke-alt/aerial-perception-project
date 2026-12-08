@@ -33,12 +33,34 @@ def convert_split(split_dir: Path) -> dict:
     return {"split": split_dir.name, "images": images, "boxes": dict(sorted(totals.items()))}
 
 
+def check_expected(summary: dict, expected: dict) -> list[str]:
+    """Compare a split summary with reference counts. Returns mismatch messages (empty if equal)."""
+    ref = expected.get(summary["split"])
+    if ref is None:
+        return []
+    problems = []
+    if summary["images"] != ref["images"]:
+        problems.append(f"{summary['split']}: images {summary['images']} != expected {ref['images']}")
+    if summary["boxes"] != ref["boxes"]:
+        problems.append(f"{summary['split']}: boxes {summary['boxes']} != expected {ref['boxes']}")
+    return problems
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("splits", nargs="+", type=Path, help="extracted split directories")
+    parser.add_argument("--expect", type=Path, help="JSON of reference counts; exit 1 on any mismatch")
     args = parser.parse_args()
+    expected = json.loads(args.expect.read_text(encoding="utf-8")) if args.expect else {}
+    problems = []
     for split_dir in args.splits:
-        print(json.dumps(convert_split(split_dir)))
+        summary = convert_split(split_dir)
+        print(json.dumps(summary))
+        problems += check_expected(summary, expected)
+    if problems:
+        raise SystemExit("count check failed:\n" + "\n".join(problems))
+    if expected:
+        print("count check passed")
 
 
 if __name__ == "__main__":

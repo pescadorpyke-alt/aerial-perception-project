@@ -1,0 +1,5 @@
+{
+  "_source": "convert_visdrone.py output on the official Google Drive copy, Kaggle run 1, 2026-12-07 (docs/RUN_LOG.md)",
+  "VisDrone2019-DET-train": {"images": 6471, "boxes": {"ignored_region": 8813, "kept": 343204, "non_positive_size": 1, "others": 1532}},
+  "VisDrone2019-DET-val": {"images": 548, "boxes": {"ignored_region": 1378, "kept": 38759, "others": 32}}
+}

@@ -35,3 +35,12 @@ def test_convert_split_writes_labels_and_counts(tmp_path):
     assert (split / "labels" / "a.txt").read_text() == "0 0.100000 0.200000 0.100000 0.200000\n"
     # an image with no kept boxes still gets an empty label file (a background image)
     assert (split / "labels" / "b.txt").read_text() == ""
+
+
+def test_check_expected_reports_mismatch_and_ignores_unknown_splits():
+    mod = load_script()
+    summary = {"split": "s", "images": 2, "boxes": {"kept": 1}}
+    assert mod.check_expected(summary, {"s": {"images": 2, "boxes": {"kept": 1}}}) == []
+    assert mod.check_expected(summary, {"other": {"images": 9, "boxes": {}}}) == []
+    problems = mod.check_expected(summary, {"s": {"images": 3, "boxes": {"kept": 2}}})
+    assert len(problems) == 2
