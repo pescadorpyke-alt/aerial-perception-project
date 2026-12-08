@@ -72,3 +72,12 @@ Each entry: the context, what was chosen, what was rejected, and the trade-off i
 **Decision:** Evaluate with `max_det=1000`, which is above the largest count in either split, and record it in every metrics file. Validation during training uses the same value from the next run on.
 **Known gap:** The first baseline run validated during training with the default 300, so its choice of `best.pt` was made under the lower cap. Its final numbers are still computed with 1000 by `scripts/evaluate.py`. I judged retraining only for checkpoint selection not worth the quota, and I state the gap instead.
 **Edge trade-off:** More kept boxes means more work in non-maximum suppression and post-processing on the device. Phase 4 measures that cost on the Pi rather than assuming it is negligible.
+
+## D-011 · Dataset download source and integrity check
+**Status:** Proposed (Phase 1)
+**Context:** On 2026-12-07 the official Google Drive link refused the train split ("Too many users have viewed or downloaded this file recently"; Drive says this can last up to 24 hours). A training run cannot depend on a link that fails like that.
+**Decision:** Try the official Google Drive link first, then fall back to the copy Ultralytics hosts in its GitHub `assets` release (the copy its own VisDrone config downloads). Record which source each split came from in `download_manifest.json`, which is saved with the results.
+**Integrity:** A mirror is only acceptable if it is the same data. Two checks:
+1. Byte size: the mirror's val zip is 81,638,851 bytes, the same 81.6 MB gdown reported for the official file in run 1; the train sizes also agree at 1.55 GB.
+2. Content: `convert_visdrone.py --expect configs/expected_counts.json` compares image and box counts per drop reason with the counts from the official copy (run 1) and stops the pipeline on any difference. The mirror's val split matched exactly when tested locally: 548 images, 38,759 boxes kept, 1,378 ignored-region and 32 "others" boxes.
+**Trade-off:** The mirror is a third-party copy, so it adds a dependency on Ultralytics keeping that release up. The counts check turns a silent risk (different data) into a loud failure, and the official link stays the first choice.

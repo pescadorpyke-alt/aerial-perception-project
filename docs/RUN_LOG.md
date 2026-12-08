@@ -12,5 +12,9 @@ Every training run, including the ones that failed or whose numbers are not used
 - **What it was still useful for:** it showed the pipeline runs end to end on the full dataset, that an epoch takes roughly 1.5 minutes on one T4, and that early stopping ends the run well inside one Kaggle session.
 - **Process fix:** the notebook now tells you to run with Save Version → Save & Run All, which keeps the output, and it deletes the re-downloadable dataset at the end so the saved output stays small.
 
-## Run 2 · Phase 1 baseline (rerun) · pending
+## Run 2, attempt 1 · 2026-12-07 · cancelled after 2 minutes
+- Committed Kaggle run (Version 1 of the notebook). Google Drive refused the train download with its download-quota message. The old notebook did not stop on errors, so I cancelled it by hand before it reached the GPU steps.
+- Fixes: mirror fallback with a counts check (D-011), and a notebook that stops at the first failing command.
+
+## Run 2, attempt 2 · Phase 1 baseline (rerun) · pending
 - Same config plus `max_det: 1000` during validation (D-010). Committed Kaggle run.
